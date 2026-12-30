@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f4ee">
+  <meta name="description" content="La Maison - هدايا وألعاب مختارة بعناية لكل لحظة جميلة.">
+  <title>La Maison | Gifts & Toys</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/store.js" defer></script>
+</head>
+<body>
+  <div class="announcement">تفاصيل صغيرة... تصنع ذكريات كبيرة <span>✦</span> أهلاً بك في La Maison</div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="La Maison home"><span class="brand-name">LA MAISON</span><span class="brand-sub">GIFTS & TOYS</span></a>
+    <nav class="main-nav" aria-label="القائمة الرئيسية">
+      <a href="#home">الرئيسية</a><a href="#categories">الأقسام</a><a href="#shop">المنتجات</a><a href="#about">عن La Maison</a>
+    </nav>
+    <button class="cart-trigger" id="openCart" type="button"><span>حقيبة التسوق</span><span class="cart-icon">♧</span><b id="cartCount">0</b></button>
+    <button class="menu-trigger" id="menuTrigger" aria-label="فتح القائمة">☰</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <span class="eyebrow">A LITTLE JOY, A LOT OF LOVE</span>
+        <h1>هدية صغيرة،<br><em>فرحة كبيرة.</em></h1>
+        <p>اختيارات مميزة من الهدايا والألعاب، اتعملت علشان كل مناسبة يبقى ليها حكاية حلوة.</p>
+        <a class="button button-dark" href="#shop">اكتشف مجموعتنا <span>←</span></a>
+        <div class="hero-note"><span>✦</span> اختيارات بحب، وتفاصيل تفرق</div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-image-main"><img src="https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=1100" alt="هدايا مغلفة بعناية" fetchpriority="high"></div>
+        <div class="hero-image-small"><img src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=600" alt="دبدوب ناعم"></div>
+        <div class="round-stamp">MADE<br>WITH<br>LOVE <span>✦</span></div>
+        <div class="hero-art-caption">THE ART OF GIFTING</div>
+      </div>
+    </section>
+
+    <section class="intro-strip" id="about"><span>مختارة بعناية</span><i>✦</i><span>مناسبة لكل الأعمار</span><i>✦</i><span>لحظات تستحق الاحتفال</span><i>✦</i><span>من La Maison بكل حب</span></section>
+
+    <section class="section categories-section" id="categories">
+      <div class="section-heading"><div><span class="eyebrow">FIND YOUR FAVORITE</span><h2>تسوّق حسب <em>القسم</em></h2></div><p>كل اللي بتدور عليه في مكان واحد.</p></div>
+      <div class="category-grid" id="categoryGrid"><div class="loading-note">بنجهز الأقسام...</div></div>
+    </section>
+
+    <section class="section shop-section" id="shop">
+      <div class="section-heading shop-heading"><div><span class="eyebrow">THE LA MAISON COLLECTION</span><h2>اختيارات <em>تستاهل</em></h2></div><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="بتدور على إيه؟" aria-label="ابحث عن منتج"></label></div>
+      <div class="filter-row" id="filterRow"><button class="filter-chip active" data-filter="all">كل المنتجات</button></div>
+      <div class="product-grid" id="productGrid"><div class="loading-note">بنحمّل المنتجات...</div></div>
+      <p class="empty-state hidden" id="emptyProducts">مفيش منتجات في القسم ده حالياً.</p>
+    </section>
+
+    <section class="gift-banner"><div><span class="eyebrow">MAKE IT PERSONAL</span><h2>كل مناسبة تستاهل<br><em>هدية مختلفة.</em></h2><p>اختار هديتك وسيب الباقي علينا.</p><a class="button button-light" href="#shop">اختار هديتك <span>←</span></a></div><div class="banner-decoration">LA<br>MAISON<span>✦</span></div></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand"><span class="brand-name">LA MAISON</span><span class="brand-sub">GIFTS & TOYS</span><p>بنختارلك تفاصيل صغيرة<br>تفضل في الذاكرة.</p></div><div><h3>روابط سريعة</h3><a href="#home">الرئيسية</a><a href="#categories">الأقسام</a><a href="#shop">المنتجات</a></div><div><h3>خدمة العملاء</h3><p>للاستفسارات والطلبات</p><a id="footerWhatsapp" href="#" target="_blank" rel="noopener">تواصل على واتساب</a></div><div class="copyright">© <span id="year"></span> La Maison. جميع الحقوق محفوظة.</div></footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة المشتريات" aria-hidden="true">
+    <div class="drawer-head"><div><span class="eyebrow">YOUR SELECTION</span><h2>حقيبة التسوق</h2></div><button class="icon-button" id="closeCart" aria-label="إغلاق السلة">×</button></div>
+    <div class="cart-items" id="cartItems"><p class="cart-empty">لسه مفيش منتجات في حقيبتك.</p></div>
+    <div class="cart-footer"><div class="cart-total"><span>الإجمالي</span><strong id="cartTotal">0 ج.م</strong></div><button class="button button-dark checkout-button" id="checkoutButton">إتمام الطلب <span>←</span></button><p class="secure-note">هنراجع تفاصيل طلبك قبل التأكيد.</p></div>
+  </aside>
+
+  <div class="modal-backdrop" id="checkoutModal" aria-hidden="true">
+    <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <div class="drawer-head"><div><span class="eyebrow">ALMOST THERE</span><h2 id="checkoutTitle">بيانات التوصيل</h2></div><button class="icon-button" id="closeCheckout" aria-label="إغلاق">×</button></div>
+      <form id="checkoutForm" class="checkout-form">
+        <label>الاسم بالكامل<input name="name" required minlength="2" autocomplete="name" placeholder="اكتب اسمك"></label>
+        <label>رقم الموبايل<input name="phone" required minlength="7" autocomplete="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+        <label>العنوان بالتفصيل<textarea name="address" required minlength="5" rows="3" autocomplete="street-address" placeholder="المحافظة، المنطقة، الشارع، رقم العمارة"></textarea></label>
+        <label>ملاحظات إضافية <span class="optional">(اختياري)</span><textarea name="notes" rows="2" placeholder="علامة مميزة أو ميعاد مناسب..."></textarea></label>
+        <div class="checkout-total"><span>إجمالي الطلب</span><strong id="checkoutTotal">0 ج.م</strong></div>
+        <button class="button button-dark full-button" type="submit">تأكيد الطلب <span>←</span></button>
+        <p class="form-message" id="checkoutMessage" role="status"></p>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

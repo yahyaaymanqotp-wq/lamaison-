@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#292923">
+  <title>لوحة الإدارة | La Maison</title><link rel="stylesheet" href="/css/admin.css"><script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <a class="login-brand" href="/">LA MAISON<span>ADMINISTRATION</span></a>
+      <div class="login-symbol">✦</div><h1>أهلاً بعودتك</h1><p>سجّل الدخول لإدارة المتجر والطلبات.</p>
+      <label>كلمة مرور الإدارة<input type="password" name="password" required autocomplete="current-password" placeholder="اكتب كلمة المرور"></label>
+      <button class="primary-button wide" type="submit">دخول لوحة التحكم <span>←</span></button>
+      <div class="feedback" id="loginMessage" role="alert"></div><a class="back-store" href="/">← العودة إلى المتجر</a>
+    </form>
+  </section>
+
+  <div class="admin-app hidden" id="adminApp">
+    <aside class="sidebar" id="sidebar">
+      <a class="side-brand" href="/"><strong>LA MAISON</strong><span>STORE MANAGEMENT</span></a>
+      <div class="admin-profile"><div class="profile-avatar">LM</div><div><b>مدير المتجر</b><small>Administrator</small></div><i class="online-dot"></i></div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview"><span>▦</span> نظرة عامة</button>
+        <button class="nav-item" data-view="products"><span>◇</span> المنتجات <small id="navProductsCount">0</small></button>
+        <button class="nav-item" data-view="categories"><span>▤</span> الأقسام</button>
+        <button class="nav-item" data-view="orders"><span>▧</span> الطلبات <small class="nav-alert" id="navNewOrders">0</small></button>
+      </nav>
+      <div class="sidebar-bottom"><a href="/" target="_blank" rel="noopener">↗ عرض المتجر</a><button id="logoutButton">⇥ تسجيل الخروج</button></div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div><span class="top-eyebrow">LA MAISON / CONTROL PANEL</span><h1 id="pageTitle">نظرة عامة</h1></div><div class="topbar-actions"><span class="today-label" id="todayLabel"></span><button class="refresh-button" id="refreshButton">↻ تحديث البيانات</button></div></header>
+      <div class="admin-content">
+        <section class="view active" id="view-overview">
+          <div class="welcome-line"><div><h2>صباح الخير، أهلاً بك في La Maison</h2><p>دي ملخص سريع لحركة متجرك.</p></div><span class="welcome-star">✦</span></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>إجمالي الطلبات</span><i>▧</i></div><strong id="statOrders">0</strong><small>كل الطلبات المسجلة</small></article>
+            <article class="stat-card"><div class="stat-top"><span>طلبات جديدة</span><i>◷</i></div><strong id="statNewOrders">0</strong><small>تحتاج متابعة</small></article>
+            <article class="stat-card"><div class="stat-top"><span>المنتجات</span><i>◇</i></div><strong id="statProducts">0</strong><small>داخل المتجر</small></article>
+            <article class="stat-card"><div class="stat-top"><span>الأقسام</span><i>▤</i></div><strong id="statCategories">0</strong><small>أقسام المتجر</small></article>
+          </div>
+          <section class="panel"><div class="panel-heading"><div><span class="panel-kicker">LATEST ACTIVITY</span><h3>أحدث الطلبات</h3></div><button class="text-button" data-goto="orders">كل الطلبات ←</button></div><div id="recentOrders" class="table-wrap"><div class="empty-admin">لسه مفيش طلبات.</div></div></section>
+          <div class="quick-actions"><button class="quick-card" data-goto="products"><span>＋</span><b>إضافة منتج جديد</b><small>أضف منتج وصورة وسعر ومخزون</small></button><button class="quick-card" data-goto="categories"><span>＋</span><b>إضافة قسم جديد</b><small>نظّم المنتجات في أقسام</small></button><button class="quick-card" data-goto="orders"><span>→</span><b>متابعة الطلبات</b><small>راجع الطلبات وحدّث حالتها</small></button></div>
+        </section>
+
+        <section class="view" id="view-products">
+          <div class="view-toolbar"><div><span class="panel-kicker">YOUR CATALOG</span><h2>إدارة المنتجات</h2><p>أضف منتجات جديدة أو عدّل المنتجات الحالية.</p></div><button class="primary-button" id="newProductButton">＋ إضافة منتج</button></div>
+          <div class="panel form-panel hidden" id="productFormPanel"><div class="panel-heading"><div><span class="panel-kicker">PRODUCT DETAILS</span><h3 id="productFormTitle">إضافة منتج جديد</h3></div><button class="close-form" id="cancelProductForm">×</button></div>
+            <form id="productForm" class="form-grid">
+              <input type="hidden" name="id">
+              <label class="field-span">اسم المنتج<input name="name" required maxlength="120" placeholder="مثال: بوكس هدايا مميز"></label>
+              <label>السعر بالجنيه<input name="price" type="number" min="1" step="0.01" required placeholder="450"></label>
+              <label>الكمية المتاحة<input name="stock" type="number" min="0" step="1" required value="10"></label>
+              <label>القسم<select name="categoryId" id="productCategory"><option value="">بدون قسم</option></select></label>
+              <label>صورة المنتج<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="productImageFile"><small class="field-help">JPG أو PNG أو WEBP، بحد أقصى 3 ميجابايت.</small></label>
+              <label class="field-span">أو رابط صورة<input name="image" type="url" placeholder="https://example.com/product.jpg" id="productImageUrl"></label>
+              <div class="image-preview field-span" id="imagePreviewWrap"><img id="imagePreview" alt="معاينة صورة المنتج"><span>معاينة صورة المنتج</span></div>
+              <label class="field-span">وصف المنتج<textarea name="description" rows="3" maxlength="1000" placeholder="اكتب وصف مختصر للمنتج..."></textarea></label>
+              <label class="check-field"><input name="active" type="checkbox" checked> إظهار المنتج في المتجر</label>
+              <div class="form-actions field-span"><button class="primary-button" type="submit" id="saveProductButton">حفظ المنتج</button><button class="secondary-button" type="button" id="cancelProductForm2">إلغاء</button><span class="feedback" id="productMessage"></span></div>
+            </form>
+          </div>
+          <div class="panel"><div class="panel-heading"><div><span class="panel-kicker">ALL ITEMS</span><h3>قائمة المنتجات</h3></div><input class="table-search" id="productSearch" placeholder="ابحث عن منتج..."></div><div class="table-wrap" id="productsTable"><div class="empty-admin">جاري تحميل المنتجات...</div></div></div>
+        </section>
+
+        <section class="view" id="view-categories">
+          <div class="view-toolbar"><div><span class="panel-kicker">STORE COLLECTIONS</span><h2>إدارة الأقسام</h2><p>الأقسام بتظهر للعملاء لتسهيل تصفح المتجر.</p></div></div>
+          <div class="category-layout"><section class="panel"><div class="panel-heading"><div><span class="panel-kicker">NEW COLLECTION</span><h3>إضافة قسم</h3></div></div><form id="categoryForm" class="category-form"><label>اسم القسم<input name="name" required maxlength="80" placeholder="مثال: هدايا المناسبات"></label><label>وصف القسم <span class="muted">(اختياري)</span><textarea name="description" rows="3" maxlength="250" placeholder="وصف بسيط للقسم"></textarea></label><button class="primary-button" type="submit">＋ حفظ القسم</button><div class="feedback" id="categoryMessage"></div></form></section><section class="panel"><div class="panel-heading"><div><span class="panel-kicker">YOUR COLLECTIONS</span><h3>الأقسام الحالية</h3></div></div><div id="categoriesList" class="categories-list"><div class="empty-admin">جاري التحميل...</div></div></section></div>
+        </section>
+
+        <section class="view" id="view-orders">
+          <div class="view-toolbar"><div><span class="panel-kicker">CUSTOMER PURCHASES</span><h2>طلبات العملاء</h2><p>كل طلب جديد من الموقع هيظهر هنا تلقائياً.</p></div><select id="orderFilter" class="table-search"><option value="all">كل الطلبات</option><option value="new">جديدة</option><option value="processing">قيد التجهيز</option><option value="completed">مكتملة</option><option value="cancelled">ملغاة</option></select></div>
+          <div class="panel"><div class="panel-heading"><div><span class="panel-kicker">ORDER MANAGEMENT</span><h3>سجل الطلبات</h3></div><span class="live-label"><i></i> محفوظة على المتجر</span></div><div id="ordersTable" class="table-wrap"><div class="empty-admin">جاري تحميل الطلبات...</div></div></div>
+        </section>
+      </div>
+      <footer class="admin-footer">LA MAISON · STORE MANAGEMENT <span>المنتجات والطلبات محفوظة بأمان على Supabase.</span></footer>
+    </main>
+  </div>
+  <div class="admin-toast" id="adminToast" role="status"></div>
+</body>
+</html>

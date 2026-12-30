@@ -1,0 +1,17 @@
+{
+  "name": "la-maison-store",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "La Maison gifts and toys store for Vercel + Supabase",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "deploy": "npx vercel --prod",
+    "local": "npx vercel dev --local"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}
