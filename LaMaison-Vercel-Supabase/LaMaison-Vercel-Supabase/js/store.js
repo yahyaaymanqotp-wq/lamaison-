@@ -13,6 +13,8 @@ function loadCart() { try { const value = JSON.parse(localStorage.getItem('lamai
 function saveCart() { localStorage.setItem('lamaison-cart', JSON.stringify(cart)); renderCart(); }
 function notify(message) { const toast = $('toast'); toast.textContent = message; toast.classList.add('show'); clearTimeout(notify.timer); notify.timer = setTimeout(() => toast.classList.remove('show'), 2600); }
 function categoryName(id) { return categories.find(c => c.id === id)?.name || 'من La Maison'; }
+function oldPriceOf(p) { return Number(p.oldPrice ?? p.old_price ?? p.compareAtPrice ?? p.compare_at_price ?? 0); }
+function discountOf(p) { const oldPrice = oldPriceOf(p); const price = Number(p.price || 0); return oldPrice > price && price > 0 ? Math.round((1 - price / oldPrice) * 100) : 0; }
 
 async function loadStore() {
   try {
@@ -42,7 +44,14 @@ function setFilter(filter) { activeFilter = filter; renderFilters(); renderProdu
 function renderProducts() {
   const term = $('searchInput').value.trim().toLowerCase();
   const visible = products.filter(p => (activeFilter === 'all' || p.categoryId === activeFilter) && `${p.name} ${p.description} ${categoryName(p.categoryId)}`.toLowerCase().includes(term));
-  $('productGrid').innerHTML = visible.map(p => `<article class="product-card"><div class="product-image"><img src="${escapeHTML(p.image || fallbackImage)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.src='${fallbackImage}'"><span class="product-tag">${escapeHTML(categoryName(p.categoryId))}</span></div><div class="product-info"><div class="product-category">LA MAISON COLLECTION</div><h3>${escapeHTML(p.name)}</h3><p class="product-description">${escapeHTML(p.description || 'اختيار مميز من La Maison.')}</p><div class="product-bottom"><strong class="product-price">${money(p.price)}</strong><button class="add-button" data-add="${escapeHTML(p.id)}" aria-label="أضف ${escapeHTML(p.name)} للسلة">+</button></div></div></article>`).join('');
+  $('productGrid').innerHTML = visible.map(p => {
+    const discount = discountOf(p);
+    const badge = discount ? `<span class="discount-badge">-${discount}%</span>` : '';
+    const priceHTML = discount
+      ? `<div class="price-wrap"><strong class="product-price has-discount">${money(p.price)}</strong><span class="old-price">${money(oldPriceOf(p))}</span></div>`
+      : `<strong class="product-price">${money(p.price)}</strong>`;
+    return `<article class="product-card"><div class="product-image"><img src="${escapeHTML(p.image || fallbackImage)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.src='${fallbackImage}'"><span class="product-tag">${escapeHTML(categoryName(p.categoryId))}</span>${badge}</div><div class="product-info"><div class="product-category">LA MAISON COLLECTION</div><h3>${escapeHTML(p.name)}</h3><p class="product-description">${escapeHTML(p.description || 'اختيار مميز من La Maison.')}</p><div class="product-bottom">${priceHTML}<button class="add-button" data-add="${escapeHTML(p.id)}" aria-label="أضف ${escapeHTML(p.name)} للسلة">+</button></div></div></article>`;
+  }).join('');
   $('emptyProducts').classList.toggle('hidden', visible.length !== 0);
   $('productGrid').querySelectorAll('[data-add]').forEach(button => button.addEventListener('click', () => addToCart(button.dataset.add)));
 }

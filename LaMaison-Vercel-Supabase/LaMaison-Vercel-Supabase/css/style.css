@@ -7,3 +7,45 @@
   object-fit: contain;
   background: #fff;
 }
+/* Discount */
+.discount-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background: #b94a48;
+  color: #fff;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  direction: ltr;
+}
+
+.price-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.old-price {
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: line-through;
+}
+
+.product-price.has-discount {
+  color: #b94a48;
+}
+
+@media (max-width: 650px) {
+  .discount-badge {
+    top: 8px;
+    left: 8px;
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+  .old-price {
+    font-size: 9px;
+  }
+}
