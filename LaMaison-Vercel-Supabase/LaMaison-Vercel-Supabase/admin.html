@@ -51,6 +51,7 @@
               <input type="hidden" name="id">
               <label class="field-span">اسم المنتج<input name="name" required maxlength="120" placeholder="مثال: بوكس هدايا مميز"></label>
               <label>السعر بالجنيه<input name="price" type="number" min="1" step="0.01" required placeholder="450"></label>
+              <label>السعر قبل الخصم <span class="muted">(اختياري)</span><input name="oldPrice" type="number" min="0" step="0.01" placeholder="600"><small class="field-help">سيبه فاضي لو مفيش خصم.</small></label>
               <label>الكمية المتاحة<input name="stock" type="number" min="0" step="1" required value="10"></label>
               <label>القسم<select name="categoryId" id="productCategory"><option value="">بدون قسم</option></select></label>
               <label>صورة المنتج<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="productImageFile"><small class="field-help">JPG أو PNG أو WEBP، بحد أقصى 3 ميجابايت.</small></label>

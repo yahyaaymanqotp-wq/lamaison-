@@ -118,6 +118,7 @@ function mapProduct(row) {
     name: row.name,
     description: row.description || '',
     price: Number(row.price),
+    oldPrice: row.old_price == null ? null : Number(row.old_price),
     categoryId: row.category_id || '',
     image: row.image || '',
     stock: Number(row.stock),
@@ -145,6 +146,12 @@ function normalizeImage(value) {
 function isValidImage(value) {
   const s = String(value || '').trim();
   return !s || /^https?:\/\/[^\s]+$/i.test(s);
+}
+function parseOldPrice(value, price) {
+  if (value === null || value === undefined || value === '') return null;
+  const oldPrice = Number(value);
+  if (!Number.isFinite(oldPrice) || oldPrice <= price) return undefined;
+  return oldPrice;
 }
 function makeId(prefix) {
   return `${prefix}_${crypto.randomBytes(9).toString('hex')}`;
@@ -275,11 +282,12 @@ async function apiHandler(req, res) {
     const body = bodyOf(req);
     const name = cleanText(body.name, 120);
     const price = Number(body.price);
+    const oldPrice = parseOldPrice(body.oldPrice, price);
     const stock = Number(body.stock);
     const categoryId = cleanText(body.categoryId, 100);
     const image = normalizeImage(body.image);
-    if (!name || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 || !isValidImage(image)) {
-      return send(res, 400, { error: 'راجع اسم المنتج والسعر والمخزون ورابط الصورة.' });
+    if (!name || !Number.isFinite(price) || price <= 0 || oldPrice === undefined || !Number.isInteger(stock) || stock < 0 || !isValidImage(image)) {
+      return send(res, 400, { error: 'راجع اسم المنتج والسعر والسعر قبل الخصم والمخزون ورابط الصورة.' });
     }
     if (categoryId) {
       const { data: category, error } = await db.from('categories').select('id').eq('id', categoryId).maybeSingle();
@@ -287,7 +295,7 @@ async function apiHandler(req, res) {
       if (!category) return send(res, 400, { error: 'القسم المحدد غير موجود.' });
     }
     const row = {
-      id: makeId('prd'), name, price, stock,
+      id: makeId('prd'), name, price, old_price: oldPrice, stock,
       description: cleanText(body.description, 1000),
       category_id: categoryId || null,
       image, active: body.active !== false
@@ -302,11 +310,12 @@ async function apiHandler(req, res) {
     const body = bodyOf(req);
     const name = cleanText(body.name, 120);
     const price = Number(body.price);
+    const oldPrice = parseOldPrice(body.oldPrice, price);
     const stock = Number(body.stock);
     const categoryId = cleanText(body.categoryId, 100);
     const image = normalizeImage(body.image);
-    if (!name || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 || !isValidImage(image)) {
-      return send(res, 400, { error: 'راجع بيانات المنتج.' });
+    if (!name || !Number.isFinite(price) || price <= 0 || oldPrice === undefined || !Number.isInteger(stock) || stock < 0 || !isValidImage(image)) {
+      return send(res, 400, { error: 'راجع بيانات المنتج، والسعر قبل الخصم لازم يكون أكبر من السعر أو فاضي.' });
     }
     if (categoryId) {
       const { data: category, error } = await db.from('categories').select('id').eq('id', categoryId).maybeSingle();
@@ -314,7 +323,7 @@ async function apiHandler(req, res) {
       if (!category) return send(res, 400, { error: 'القسم المحدد غير موجود.' });
     }
     const { data, error } = await db.from('products').update({
-      name, price, stock, description: cleanText(body.description, 1000),
+      name, price, old_price: oldPrice, stock, description: cleanText(body.description, 1000),
       category_id: categoryId || null, image, active: body.active !== false,
       updated_at: new Date().toISOString()
     }).eq('id', productId).select('*').maybeSingle();

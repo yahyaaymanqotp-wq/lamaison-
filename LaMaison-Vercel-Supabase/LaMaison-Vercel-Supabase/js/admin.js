@@ -15,6 +15,7 @@ async function api(url, options = {}) {
 function toast(message) { const el = $('adminToast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600); }
 function dateLabel(value) { try { return new Date(value).toLocaleString('ar-EG', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); } catch { return value || '—'; } }
 function categoryLabel(id) { return categories.find(c => c.id === id)?.name || 'بدون قسم'; }
+function oldPriceOf(p) { return Number(p?.oldPrice ?? p?.old_price ?? 0); }
 function showLogin() { $('loginScreen').classList.remove('hidden'); $('adminApp').classList.add('hidden'); }
 function showApp() { $('loginScreen').classList.add('hidden'); $('adminApp').classList.remove('hidden'); }
 
@@ -65,7 +66,7 @@ function statusBadge(status) { return `<span class="status-pill status-${esc(sta
 function renderProducts() {
   const term = ($('productSearch')?.value || '').trim().toLowerCase(); const list = products.filter(p => `${p.name} ${categoryLabel(p.categoryId)}`.toLowerCase().includes(term));
   if (!list.length) { $('productsTable').innerHTML = '<div class="empty-admin">مفيش منتجات مطابقة للبحث.</div>'; return; }
-  $('productsTable').innerHTML = `<table class="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody>${list.map(p => `<tr><td><div class="item-cell"><img src="${esc(p.image || '')}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>${esc(p.id.slice(-8))}</small></div></div></td><td>${esc(categoryLabel(p.categoryId))}</td><td>${money(p.price)}</td><td>${Number(p.stock).toLocaleString('ar-EG')}</td><td>${p.active ? '<span class="status-pill status-completed">ظاهر</span>' : '<span class="status-pill status-cancelled">مخفي</span>'}</td><td><button class="text-button" data-edit-product="${esc(p.id)}">تعديل</button> <button class="text-button" data-delete-product="${esc(p.id)}">حذف</button></td></tr>`).join('')}</tbody></table>`;
+  $('productsTable').innerHTML = `<table class="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody>${list.map(p => `<tr><td><div class="item-cell"><img src="${esc(p.image || '')}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>${esc(p.id.slice(-8))}</small></div></div></td><td>${esc(categoryLabel(p.categoryId))}</td><td>${money(p.price)}${oldPriceOf(p) > Number(p.price) ? `<br><small style="text-decoration:line-through;color:#999">${money(oldPriceOf(p))}</small>` : ''}</td><td>${Number(p.stock).toLocaleString('ar-EG')}</td><td>${p.active ? '<span class="status-pill status-completed">ظاهر</span>' : '<span class="status-pill status-cancelled">مخفي</span>'}</td><td><button class="text-button" data-edit-product="${esc(p.id)}">تعديل</button> <button class="text-button" data-delete-product="${esc(p.id)}">حذف</button></td></tr>`).join('')}</tbody></table>`;
   $('productsTable').querySelectorAll('[data-edit-product]').forEach(b => b.addEventListener('click', () => openProductForm(products.find(p => p.id === b.dataset.editProduct))));
   $('productsTable').querySelectorAll('[data-delete-product]').forEach(b => b.addEventListener('click', () => deleteProduct(b.dataset.deleteProduct)));
 }
@@ -82,7 +83,7 @@ function showImagePreview(url) {
 }
 function openProductForm(product = null) {
   const form = $('productForm'); form.reset(); form.elements.id.value = product?.id || '';
-  form.elements.name.value = product?.name || ''; form.elements.price.value = product?.price ?? ''; form.elements.stock.value = product?.stock ?? 10;
+  form.elements.name.value = product?.name || ''; form.elements.price.value = product?.price ?? ''; form.elements.oldPrice.value = oldPriceOf(product) || ''; form.elements.stock.value = product?.stock ?? 10;
   form.elements.categoryId.value = product?.categoryId || ''; form.elements.image.value = product?.image || ''; form.elements.description.value = product?.description || ''; form.elements.active.checked = product ? product.active : true;
   $('productImageFile').value = ''; $('productFormTitle').textContent = product ? 'تعديل بيانات المنتج' : 'إضافة منتج جديد'; $('saveProductButton').textContent = product ? 'حفظ التعديلات' : 'حفظ المنتج'; $('productMessage').textContent = ''; showImagePreview(product?.image || '');
   $('productFormPanel').classList.remove('hidden'); $('productFormPanel').scrollIntoView({behavior:'smooth', block:'start'});
@@ -104,8 +105,12 @@ $('productForm').addEventListener('submit', async event => {
   event.preventDefault(); const form = event.currentTarget; const button = $('saveProductButton'); button.disabled = true; $('productMessage').textContent = '';
   try {
     const id = form.elements.id.value; let image = form.elements.image.value.trim(); const file = $('productImageFile').files[0];
+    const price = Number(form.elements.price.value);
+    const oldPriceValue = form.elements.oldPrice.value.trim();
+    const oldPrice = oldPriceValue === '' ? null : Number(oldPriceValue);
+    if (oldPrice !== null && oldPrice <= price) throw new Error('السعر قبل الخصم لازم يكون أكبر من السعر الحالي، أو سيبه فاضي.');
     if (file) image = await uploadImage(file);
-    const body = { name:form.elements.name.value, price:Number(form.elements.price.value), stock:Number(form.elements.stock.value), categoryId:form.elements.categoryId.value, image, description:form.elements.description.value, active:form.elements.active.checked };
+    const body = { name:form.elements.name.value, price, oldPrice, stock:Number(form.elements.stock.value), categoryId:form.elements.categoryId.value, image, description:form.elements.description.value, active:form.elements.active.checked };
     if (id) await api(`/api/admin/products/${encodeURIComponent(id)}`, {method:'PUT', body:JSON.stringify(body)});
     else await api('/api/admin/products', {method:'POST', body:JSON.stringify(body)});
     closeProductForm(); await Promise.all([loadProducts(), loadDashboard()]); toast(id ? 'تم تعديل المنتج بنجاح.' : 'تمت إضافة المنتج بنجاح.');
